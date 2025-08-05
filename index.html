@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Product Manager</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 2rem;
+        }
+
+        input,
+        button {
+            margin: 5px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 50%;
+            margin-top: 1rem;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Product List</h2>
+    <button onclick="loadProducts()">Refresh</button>
+    <table id="products">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Area</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Add Product</h2>
+    <input id="name" placeholder="Name" />
+    <input id="price" placeholder="Price" type="number" />
+    <input id="area" placeholder="Area" />
+    <button onclick="addProduct()">Add</button>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api/products';
+
+        async function loadProducts() {
+            const res = await fetch(API_URL);
+            const products = await res.json();
+
+            const tbody = document.querySelector("#products tbody");
+            tbody.innerHTML = "";
+            products.forEach(p => {
+                const row = `<tr><td>${p.id}</td><td>${p.name}</td><td>${p.price}</td></tr>`;
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+        }
+
+        async function addProduct() {
+  const name = document.getElementById("name").value;
+  const price = parseFloat(document.getElementById("price").value);
+  const area = "DefaultArea"; // or get from another input if needed
+
+  if (!name || !price) return alert("Please enter valid data.");
+
+  await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      product: {
+        name,
+        price,
+        area
+      }
+    })
+  });
+
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  loadProducts();
+}
+
+        // Load products on page load
+        loadProducts();
+    </script>
+</body>
+
+</html>
